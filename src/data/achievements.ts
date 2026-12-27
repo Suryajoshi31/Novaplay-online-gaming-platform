@@ -1,0 +1,88 @@
+import { AchievementDef } from '../types/game';
+
+export const ACHIEVEMENTS: AchievementDef[] = [
+  {
+    id: 'first-launch',
+    title: 'First Boot',
+    description: 'Launch your very first game on NOVAPLAY.',
+    icon: '🎮',
+    xp: 50,
+  },
+  {
+    id: 'genre-explorer',
+    title: 'Genre Hopper',
+    description: 'Play games from at least 3 different categories.',
+    icon: '🧭',
+    xp: 120,
+  },
+  {
+    id: 'high-roller',
+    title: 'Score Chaser',
+    description: 'Set a personal high score of 500+ in any Original game.',
+    icon: '🏆',
+    xp: 150,
+  },
+  {
+    id: 'daily-champ',
+    title: 'Daily Conqueror',
+    description: 'Complete a Daily Challenge target score.',
+    icon: '🔥',
+    xp: 250,
+  },
+  {
+    id: 'curator',
+    title: 'Arcade Curator',
+    description: 'Create a custom game playlist.',
+    icon: '📚',
+    xp: 80,
+  },
+  {
+    id: 'heart-collector',
+    title: 'Favorites Vault',
+    description: 'Bookmark 3 or more favorite games.',
+    icon: '💛',
+    xp: 90,
+  },
+  {
+    id: 'dual-mode',
+    title: 'Multitasker',
+    description: 'Try Split-Screen Dual Game mode.',
+    icon: '⚡',
+    xp: 100,
+  },
+  {
+    id: 'synth-listener',
+    title: 'Arcade DJ',
+    description: 'Turn on the built-in Synth / Lo-Fi Arcade Radio.',
+    icon: '🎧',
+    xp: 60,
+  },
+  {
+    id: 'reviewer',
+    title: 'Critic Voice',
+    description: 'Leave a rating or comment on a game.',
+    icon: '💬',
+    xp: 75,
+  },
+  {
+    id: 'profile-hero',
+    title: 'Named Legend',
+    description: 'Customize or register an optional player profile.',
+    icon: '🌟',
+    xp: 120,
+  },
+  {
+    id: 'roulette-spinner',
+    title: 'Feeling Lucky',
+    description: 'Launch a game from the Surprise Me Roulette.',
+    icon: '🎲',
+    xp: 70,
+  },
+  {
+    id: 'two-player-fan',
+    title: 'Couch Rival',
+    description: 'Play a Local 2-Player game.',
+    icon: '🕹️',
+    xp: 90,
+  },
+];
