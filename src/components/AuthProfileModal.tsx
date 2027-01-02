@@ -97,8 +97,8 @@ export const AuthProfileModal: React.FC<AuthProfileModalProps> = ({ open, initia
     <div onClick={onClose} className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-2xl rounded-3xl border shadow-2xl overflow-hidden max-h-[88vh] flex flex-col"
-        style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-strong)' }}
+        className="w-full max-w-2xl rounded-2xl border-[1.5px] overflow-hidden max-h-[88vh] flex flex-col"
+        style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-ink)', boxShadow: 'var(--shadow-hard)' }}
       >
         {/* Header */}
         <div className="p-5 border-b flex items-center justify-between" style={{ borderColor: 'var(--border-subtle)' }}>

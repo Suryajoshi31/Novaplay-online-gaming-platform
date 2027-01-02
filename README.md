@@ -41,17 +41,16 @@
 - **1-Click Sharing:** Copy Invite Link, Copy Room Code, WhatsApp, Telegram, Native Share Sheet, or open a second tab directly to test live 2-window play.
 - **Join by Link or Code:** Opening an invite link automatically launches the exact game in **2-Player mode** with an active **2-Player Room Banner**, Host vs Friend labels, and real-time cross-tab synchronization via `BroadcastChannel`.
 
-### 4. Neo-Arcade UI & Power Features Beyond Standard Game Portals
-- **Clean Daylight Light Theme by Default** (*Daylight Paper*), plus instant switching to **Obsidian Lime** (dark) and **Synthwave Amber** (retro) + optional **CRT Scanline** overlay.
-- **Split-Screen Dual-Game Mode:** Run two games side-by-side in the same stage.
-- **Picture-in-Picture Floating Mini-Player:** Minimize a running game into a corner widget while browsing the catalog.
-- **Pro Game Stage Controls:** Theater Mode, True Fullscreen, Zen Focus Dimmer, Live FPS Counter, Session Timer, and **Instant PNG Gameplay Snapshot Capture** on Canvas Originals.
-- **Built-In Procedural Arcade Radio:** Synthesized Web Audio **Synthwave**, **Chill Lo-Fi**, and **Deep Focus** background tracks with independent Radio & SFX volume sliders (zero external audio files required).
+### 4. Tactile Editorial Studio UI & Advanced Features
+- **3 Curated Studio Color Palettes:** Opens in **Studio Cream** *(default warm light)*, with one-click live swatch switching to **Graphite Studio** *(hardware dark)* and **Matcha Paper** *(botanical light)* + optional **CRT Scanline** overlay.
+- **Interactive 3-Cartridge Editorial Hero & Curated Shelves:** Flip between featured originals inside the hero screen, track the 10-tick LED **Daily Target**, and browse smooth horizontal curated shelves (*Jump Back In* and *Handcrafted Originals*).
+- **Catalog View Switcher & Game Dossier Drawer:** Switch between **Gallery**, **Compact Grid**, and **Detailed List** layouts on the fly, and open the slide-over **Game Dossier Quick-Peek Drawer** to inspect controls, tags, and stats without leaving the catalog.
+- **Console Monitor Game Stage:** Viewport Aspect Ratio controls (`Fit` / `16:9` / `4:3` / `Cinema`), **Split-Screen Dual-Game Mode**, **Picture-in-Picture Floating Mini-Player**, Theater Mode, True Fullscreen, Zen Focus Dimmer, Live FPS Counter, Session Timer, and **Instant PNG Gameplay Snapshot Capture** on Canvas Originals.
+- **Built-In Procedural Audio Deck:** Synthesized Web Audio **Synthwave**, **Studio Lo-Fi**, and **Deep Focus** stations with an animated live frequency equalizer and independent Radio & SFX gain sliders (zero external audio files required).
 - **Discovery & Personalization Tools:**
-  - **`Ctrl+K` / `/` Command Palette** for 1-second game launching & quick actions
+  - **`⌘K` / `Ctrl+K` / `/` Command Palette** for 1-second game launching & quick actions
   - **Arcade Roulette ("Surprise Me")** slot spinner with duration & mode filters
-  - **Smart Vibe & Time Finder** (`1-Min Break`, `2-Player Couch`, `Brain Focus`, `Adrenaline`)
-  - **Daily Challenge** rotating target score on built-in originals
+  - **Quick Switchboard** (`1-Min Break`, `2P Couch`, `Puzzle Mind`, `Fast Action`)
   - **Personal Arcade Vault** with Bookmarked Favorites, Recently Played, Custom Playlists, and Personal High Scores
   - **Back to Top** smooth-scroll navigation in the footer
 
@@ -114,6 +113,7 @@ Open `http://localhost:5173` in your browser.
 | `npm run dev` | Start Vite development server with live reload & free-games feed proxy |
 | `npm run build` | Type-check (`tsc -b`) and build optimized production bundle into `dist/` |
 | `npm run preview` | Preview the production build locally |
+| `npm test` | Run the Vitest + React Testing Library suite (29 unit & integration tests) |
 | `npm run sync-games` | Fetch and update `src/data/freeGamesCatalog.json` with fresh free HTML5 web games |
 
 ---

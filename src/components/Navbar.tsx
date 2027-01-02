@@ -2,17 +2,10 @@ import React from 'react';
 import {
   Dices,
   Flame,
-  Gamepad2,
   Headphones,
   LogIn,
-  Palette,
   Search,
-  Sparkles,
   UserCircle2,
-  Users,
-  Bookmark,
-  Globe,
-  Zap,
 } from 'lucide-react';
 import { useArcade } from '../context/ArcadeContext';
 import { ThemeId } from '../types/game';
@@ -30,10 +23,10 @@ interface NavbarProps {
   onGoHome: () => void;
 }
 
-const THEMES: { id: ThemeId; label: string; dot: string }[] = [
-  { id: 'daylight', label: 'Daylight Paper', dot: '#ff4d2a' },
-  { id: 'obsidian', label: 'Obsidian Lime', dot: '#c6ff3d' },
-  { id: 'synthwave', label: 'Synthwave Amber', dot: '#ffb020' },
+const THEMES: { id: ThemeId; label: string; bg: string; accent: string }[] = [
+  { id: 'daylight', label: 'Studio Cream', bg: '#efece4', accent: '#e8491d' },
+  { id: 'obsidian', label: 'Graphite Studio', bg: '#1b1d21', accent: '#ff541f' },
+  { id: 'synthwave', label: 'Matcha Paper', bg: '#e7ede5', accent: '#1d6f4a' },
 ];
 
 export const Navbar: React.FC<NavbarProps> = ({
@@ -49,30 +42,24 @@ export const Navbar: React.FC<NavbarProps> = ({
   const { currentUser, prefs, setTheme, radioMode } = useArcade();
   const level = Math.floor(currentUser.xp / 100);
 
-  const cycleTheme = () => {
-    const idx = THEMES.findIndex((t) => t.id === prefs.theme);
-    const next = THEMES[(idx + 1) % THEMES.length];
-    setTheme(next.id);
-  };
-
-  const navItems: { id: NavTab; label: string; icon: React.ReactNode }[] = [
-    { id: 'discover', label: 'Discover', icon: <Sparkles className="w-3.5 h-3.5" /> },
-    { id: 'originals', label: 'Originals', icon: <Zap className="w-3.5 h-3.5" /> },
-    { id: 'web', label: 'Web Arcade', icon: <Globe className="w-3.5 h-3.5" /> },
-    { id: 'two-player', label: '2-Player', icon: <Users className="w-3.5 h-3.5" /> },
-    { id: 'collections', label: 'Vault', icon: <Bookmark className="w-3.5 h-3.5" /> },
+  const navItems: { id: NavTab; label: string }[] = [
+    { id: 'discover', label: 'Discover' },
+    { id: 'originals', label: 'Originals' },
+    { id: 'web', label: 'Web Arcade' },
+    { id: 'two-player', label: '2-Player' },
+    { id: 'collections', label: 'Vault' },
   ];
 
   return (
     <header
-      className="sticky top-0 z-40 border-b backdrop-blur-xl transition-colors"
+      className="sticky top-0 z-40 border-b backdrop-blur-md transition-colors"
       style={{
         backgroundColor: 'var(--bg-glass)',
-        borderColor: 'var(--border-subtle)',
+        borderColor: 'var(--border-strong)',
       }}
     >
-      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-        {/* Brand */}
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 h-[68px] flex items-center justify-between gap-3">
+        {/* Bespoke Brand Wordmark — NOVAPLAY only */}
         <button
           onClick={() => {
             onSelectTab('discover');
@@ -80,22 +67,39 @@ export const Navbar: React.FC<NavbarProps> = ({
           }}
           className="flex items-center gap-2.5 group cursor-pointer shrink-0"
         >
-          <div
-            className="w-9 h-9 rounded-xl flex items-center justify-center font-black transition-transform group-hover:rotate-6 shadow-md"
-            style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-ink)' }}
+          <svg
+            width="34"
+            height="34"
+            viewBox="0 0 36 36"
+            fill="none"
+            className="shrink-0 transition-transform duration-200 group-hover:-rotate-3"
           >
-            <Gamepad2 className="w-5 h-5" />
-          </div>
-          <span className="font-display font-bold text-lg tracking-tight">
+            <rect
+              x="2"
+              y="2"
+              width="32"
+              height="32"
+              rx="8"
+              fill="var(--accent)"
+              stroke="var(--border-ink)"
+              strokeWidth="2"
+            />
+            <path d="M13 11L25 18L13 25V11Z" fill="var(--accent-ink)" />
+            <circle cx="27" cy="9" r="2.2" fill="var(--accent-ink)" />
+          </svg>
+          <span
+            className="font-display font-extrabold text-[21px] tracking-tight leading-none"
+            style={{ color: 'var(--text-primary)' }}
+          >
             NOVAPLAY
           </span>
         </button>
 
-        {/* Center Navigation Pills */}
+        {/* Recessed Hardware Segmented Nav */}
         <nav
-          className="hidden lg:flex items-center gap-1 p-1 rounded-full border"
+          className="hidden lg:flex items-center p-1 rounded-xl border"
           style={{
-            backgroundColor: 'var(--bg-surface)',
+            backgroundColor: 'var(--bg-recessed)',
             borderColor: 'var(--border-subtle)',
           }}
         >
@@ -108,111 +112,142 @@ export const Navbar: React.FC<NavbarProps> = ({
                   onSelectTab(item.id);
                   onGoHome();
                 }}
-                className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer"
+                className="px-3.5 py-1.5 rounded-lg text-[13px] font-semibold transition-all cursor-pointer"
                 style={
                   active
-                    ? { backgroundColor: 'var(--accent)', color: 'var(--accent-ink)' }
-                    : { color: 'var(--text-secondary)' }
+                    ? {
+                        backgroundColor: 'var(--bg-surface)',
+                        color: 'var(--text-primary)',
+                        boxShadow: '0 1px 3px rgba(0,0,0,0.12)',
+                        border: '1px solid var(--border-subtle)',
+                      }
+                    : { color: 'var(--text-secondary)', border: '1px solid transparent' }
                 }
               >
-                {item.icon}
                 {item.label}
               </button>
             );
           })}
         </nav>
 
-        {/* Right Command Actions */}
+        {/* Right Controls */}
         <div className="flex items-center gap-2">
-          {/* Quick Command Search */}
+          {/* Quick Search Keycap */}
           <button
             onClick={onOpenCommand}
-            className="flex items-center gap-2 px-3 py-2 rounded-xl border text-xs transition hover:brightness-110 cursor-pointer"
+            className="flex items-center gap-2 px-3 py-1.5 rounded-lg border text-xs font-medium transition hover:border-[var(--border-ink)] cursor-pointer"
             style={{
               backgroundColor: 'var(--bg-surface)',
-              borderColor: 'var(--border-subtle)',
+              borderColor: 'var(--border-strong)',
               color: 'var(--text-secondary)',
             }}
-            title="Search games & commands (Ctrl+K)"
+            title="Quick Jump & Commands (Ctrl+K)"
           >
-            <Search className="w-4 h-4" />
-            <span className="hidden md:inline">Jump to game...</span>
+            <Search className="w-3.5 h-3.5" />
+            <span className="hidden md:inline">Search</span>
             <kbd
-              className="hidden md:inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-mono-code"
-              style={{ backgroundColor: 'var(--bg-elevated)', color: 'var(--text-muted)' }}
+              className="hidden md:inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-mono-code font-semibold border"
+              style={{
+                backgroundColor: 'var(--bg-elevated)',
+                borderColor: 'var(--border-subtle)',
+                color: 'var(--text-muted)',
+              }}
             >
-              Ctrl K
+              ⌘K
             </kbd>
           </button>
 
-          {/* Surprise Me Spinner */}
+          {/* Roulette Spin */}
           <button
             onClick={onOpenSurprise}
-            className="flex items-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-semibold transition hover:scale-[1.03] cursor-pointer"
+            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-semibold transition hover:border-[var(--border-ink)] cursor-pointer"
             style={{
               backgroundColor: 'var(--bg-surface)',
               borderColor: 'var(--border-strong)',
               color: 'var(--text-primary)',
             }}
-            title="Spin a random free game"
+            title="Random Game Roulette"
           >
-            <Dices className="w-4 h-4" style={{ color: 'var(--accent-2)' }} />
+            <Dices className="w-4 h-4" style={{ color: 'var(--accent)' }} />
             <span className="hidden sm:inline">Spin</span>
           </button>
 
-          {/* Built-in Arcade Radio */}
+          {/* Radio with Live Equalizer Bars */}
           <button
             onClick={onToggleRadioPopover}
-            className="relative flex items-center gap-1.5 px-2.5 py-2 rounded-xl border text-xs font-semibold transition cursor-pointer"
+            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-semibold transition cursor-pointer"
             style={{
-              backgroundColor: radioMode !== 'off' ? 'var(--accent)' : 'var(--bg-surface)',
-              borderColor: 'var(--border-subtle)',
-              color: radioMode !== 'off' ? 'var(--accent-ink)' : 'var(--text-secondary)',
+              backgroundColor: radioMode !== 'off' ? 'var(--text-primary)' : 'var(--bg-surface)',
+              borderColor: 'var(--border-strong)',
+              color: radioMode !== 'off' ? 'var(--bg-surface)' : 'var(--text-secondary)',
             }}
-            title="Built-in Synthwave / Lo-Fi Arcade Radio"
+            title="Built-in Arcade Radio"
           >
-            <Headphones className="w-4 h-4" />
-            {radioMode !== 'off' && <span className="hidden xl:inline uppercase font-mono-code text-[10px]">{radioMode}</span>}
+            {radioMode !== 'off' ? (
+              <span className="inline-flex items-end gap-[2px] h-3.5 w-3.5 justify-center">
+                <span className="w-[2.5px] rounded-full eq-bar-1" style={{ backgroundColor: 'var(--accent)' }} />
+                <span className="w-[2.5px] rounded-full eq-bar-2" style={{ backgroundColor: 'var(--accent)' }} />
+                <span className="w-[2.5px] rounded-full eq-bar-3" style={{ backgroundColor: 'var(--accent)' }} />
+              </span>
+            ) : (
+              <Headphones className="w-4 h-4" />
+            )}
+            {radioMode !== 'off' && (
+              <span className="hidden xl:inline font-mono-code text-[10px] uppercase">{radioMode}</span>
+            )}
           </button>
 
-          {/* Theme Switcher */}
-          <button
-            onClick={cycleTheme}
-            className="flex items-center gap-1.5 px-2.5 py-2 rounded-xl border text-xs transition cursor-pointer"
+          {/* Swatch Palette Selector */}
+          <div
+            className="hidden sm:flex items-center gap-1 p-1 rounded-lg border"
             style={{
-              backgroundColor: 'var(--bg-surface)',
+              backgroundColor: 'var(--bg-recessed)',
               borderColor: 'var(--border-subtle)',
-              color: 'var(--text-secondary)',
             }}
-            title={`Theme: ${THEMES.find((t) => t.id === prefs.theme)?.label} (click to switch)`}
+            title="Switch Studio Color Palette"
           >
-            <Palette className="w-4 h-4" style={{ color: 'var(--accent)' }} />
-          </button>
+            {THEMES.map((t) => {
+              const active = prefs.theme === t.id;
+              return (
+                <button
+                  key={t.id}
+                  onClick={() => setTheme(t.id)}
+                  title={t.label}
+                  className="w-5 h-5 rounded-md flex items-center justify-center transition cursor-pointer"
+                  style={{
+                    backgroundColor: t.bg,
+                    border: active ? '2px solid var(--border-ink)' : '1px solid var(--border-strong)',
+                    transform: active ? 'scale(1.08)' : 'scale(0.94)',
+                  }}
+                >
+                  <span className="w-2 h-2 rounded-full" style={{ backgroundColor: t.accent }} />
+                </button>
+              );
+            })}
+          </div>
 
-          {/* Guest / Account + Login Button */}
+          {/* Guest + Dedicated Tactile Login Button / Logged-in Profile */}
           {currentUser.isGuest ? (
             <div className="flex items-center gap-1.5">
               <button
                 onClick={onOpenAuth}
-                className="hidden md:flex items-center gap-1.5 px-2.5 py-2 rounded-xl border text-xs font-semibold transition hover:brightness-95 cursor-pointer"
+                className="hidden md:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-semibold transition hover:border-[var(--border-ink)] cursor-pointer"
                 style={{
                   backgroundColor: 'var(--bg-surface)',
                   borderColor: 'var(--border-subtle)',
                   color: 'var(--text-secondary)',
                 }}
-                title="Playing as Guest — No login required!"
+                title="Guest Session"
               >
-                <span className="text-sm">{currentUser.avatar}</span>
                 <span>Guest</span>
               </button>
               <button
                 onClick={onOpenLogin}
-                className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold shadow-sm transition hover:brightness-110 active:scale-[0.98] cursor-pointer"
+                className="btn-tactile flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold cursor-pointer"
                 style={{
                   backgroundColor: 'var(--accent)',
                   color: 'var(--accent-ink)',
                 }}
-                title="Optional Login to unlock gameplay Levels, XP & Reactions"
               >
                 <LogIn className="w-3.5 h-3.5" />
                 <span>Login</span>
@@ -221,24 +256,24 @@ export const Navbar: React.FC<NavbarProps> = ({
           ) : (
             <button
               onClick={onOpenAuth}
-              className="flex items-center gap-2 pl-2 pr-3 py-1.5 rounded-xl border transition hover:brightness-95 cursor-pointer"
-              style={{
-                backgroundColor: 'var(--bg-surface)',
-                borderColor: 'var(--border-strong)',
-              }}
+              className="btn-tactile flex items-center gap-2 pl-2 pr-3 py-1 rounded-lg cursor-pointer"
+              style={{ backgroundColor: 'var(--bg-surface)' }}
               title="Player Profile & Gameplay Levels"
             >
-              <span className="w-7 h-7 rounded-lg flex items-center justify-center text-base" style={{ backgroundColor: 'var(--bg-elevated)' }}>
+              <span
+                className="w-6 h-6 rounded-md flex items-center justify-center text-sm"
+                style={{ backgroundColor: 'var(--bg-elevated)' }}
+              >
                 {currentUser.avatar}
               </span>
               <div className="hidden sm:block text-left leading-tight">
-                <div className="text-xs font-bold flex items-center gap-1.5" style={{ color: 'var(--text-primary)' }}>
-                  <span className="max-w-[96px] truncate">{currentUser.username}</span>
+                <div className="text-xs font-bold max-w-[92px] truncate" style={{ color: 'var(--text-primary)' }}>
+                  {currentUser.username}
                 </div>
-                <div className="text-[10px] font-mono-code flex items-center gap-2" style={{ color: 'var(--text-muted)' }}>
+                <div className="text-[10px] font-mono-code flex items-center gap-1.5" style={{ color: 'var(--text-muted)' }}>
                   <span>LVL {level}</span>
                   {currentUser.streakDays > 0 && (
-                    <span className="flex items-center gap-0.5 text-amber-500 font-semibold">
+                    <span className="inline-flex items-center gap-0.5 font-semibold" style={{ color: 'var(--accent-warm)' }}>
                       <Flame className="w-3 h-3" /> {currentUser.streakDays}d
                     </span>
                   )}
@@ -251,7 +286,7 @@ export const Navbar: React.FC<NavbarProps> = ({
       </div>
 
       {/* Mobile Nav Strip */}
-      <div className="flex lg:hidden items-center gap-1.5 px-4 pb-2.5 overflow-x-auto">
+      <div className="flex lg:hidden items-center gap-1.5 px-4 pb-2.5 overflow-x-auto no-scrollbar">
         {navItems.map((item) => {
           const active = activeTab === item.id;
           return (
@@ -261,14 +296,21 @@ export const Navbar: React.FC<NavbarProps> = ({
                 onSelectTab(item.id);
                 onGoHome();
               }}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold shrink-0 cursor-pointer"
+              className="px-3 py-1.5 rounded-lg text-xs font-semibold shrink-0 border cursor-pointer"
               style={
                 active
-                  ? { backgroundColor: 'var(--accent)', color: 'var(--accent-ink)' }
-                  : { backgroundColor: 'var(--bg-surface)', color: 'var(--text-secondary)' }
+                  ? {
+                      backgroundColor: 'var(--text-primary)',
+                      color: 'var(--bg-surface)',
+                      borderColor: 'var(--border-ink)',
+                    }
+                  : {
+                      backgroundColor: 'var(--bg-surface)',
+                      color: 'var(--text-secondary)',
+                      borderColor: 'var(--border-subtle)',
+                    }
               }
             >
-              {item.icon}
               {item.label}
             </button>
           );

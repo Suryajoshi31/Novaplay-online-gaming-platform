@@ -49,10 +49,11 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-2xl rounded-3xl border shadow-2xl overflow-hidden"
+        className="w-full max-w-2xl rounded-2xl border-[1.5px] overflow-hidden"
         style={{
           backgroundColor: 'var(--bg-surface)',
-          borderColor: 'var(--border-strong)',
+          borderColor: 'var(--border-ink)',
+          boxShadow: 'var(--shadow-hard)',
         }}
       >
         {/* Search Input */}

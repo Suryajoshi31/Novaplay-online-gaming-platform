@@ -79,6 +79,7 @@ export const GamePlayer: React.FC<GamePlayerProps> = ({
 
   const [theater, setTheater] = useState(false);
   const [zenDim, setZenDim] = useState(false);
+  const [aspectMode, setAspectMode] = useState<'fit' | '16:9' | '4:3' | 'cinema'>('fit');
   const [splitGame, setSplitGame] = useState<GameItem | null>(null);
   const [pickingSplit, setPickingSplit] = useState(false);
   const [iframeKey, setIframeKey] = useState(0);
@@ -341,34 +342,80 @@ export const GamePlayer: React.FC<GamePlayerProps> = ({
         </div>
       )}
 
-      {/* Main Game Stage Container */}
+      {/* Main Game Stage Console */}
       <div
         ref={stageRef}
-        className={`relative z-40 rounded-3xl overflow-hidden border shadow-2xl transition-all ${
-          theater ? 'w-full' : 'max-w-[1160px] mx-auto'
+        className={`relative z-40 rounded-2xl overflow-hidden border-[1.5px] transition-all ${
+          theater || aspectMode === 'cinema' ? 'w-full' : 'max-w-[1160px] mx-auto'
         }`}
         style={{
           backgroundColor: 'var(--bg-surface)',
-          borderColor: zenDim ? 'var(--accent)' : 'var(--border-strong)',
+          borderColor: zenDim ? 'var(--accent)' : 'var(--border-ink)',
+          boxShadow: 'var(--shadow-hard)',
         }}
       >
+        {/* Hardware Monitor Top Telemetry Strip */}
+        <div
+          className="px-4 py-2 border-b flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono-code"
+          style={{ backgroundColor: 'var(--bg-recessed)', borderColor: 'var(--border-subtle)', color: 'var(--text-secondary)' }}
+        >
+          <div className="flex items-center gap-2">
+            <span className="w-2 h-2 rounded-full" style={{ backgroundColor: 'var(--accent-3)' }} />
+            <span className="font-bold uppercase tracking-wider" style={{ color: 'var(--text-primary)' }}>
+              {game.title}
+            </span>
+            <span className="hidden sm:inline opacity-65">• {game.isOriginal ? 'LOCAL ENGINE' : 'HTML5 STREAM'}</span>
+          </div>
+          <div className="flex items-center gap-1">
+            {(['fit', '16:9', '4:3', 'cinema'] as const).map((m) => (
+              <button
+                key={m}
+                onClick={() => setAspectMode(m)}
+                className="px-2 py-0.5 rounded text-[10px] font-bold uppercase cursor-pointer transition"
+                style={
+                  aspectMode === m
+                    ? { backgroundColor: 'var(--text-primary)', color: 'var(--bg-surface)' }
+                    : { color: 'var(--text-muted)' }
+                }
+                title={`Viewport ratio: ${m}`}
+              >
+                {m}
+              </button>
+            ))}
+          </div>
+        </div>
+
         {/* Stage Viewport */}
         <div
-          className={`w-full bg-black grid ${splitGame ? 'grid-cols-1 lg:grid-cols-2 divide-y lg:divide-y-0 lg:divide-x divide-white/10' : 'grid-cols-1'}`}
-          style={{ minHeight: theater ? '76vh' : '560px', height: theater ? '76vh' : '62vh', maxHeight: '780px' }}
+          className={`w-full bg-[#0a0a0c] flex items-center justify-center overflow-hidden`}
+          style={{
+            minHeight: theater || aspectMode === 'cinema' ? '76vh' : '540px',
+            height: theater || aspectMode === 'cinema' ? '76vh' : '62vh',
+            maxHeight: '780px',
+          }}
         >
-          <div className="w-full h-full overflow-hidden">{renderGameSurface(game, true)}</div>
-          {splitGame && (
-            <div className="w-full h-full overflow-hidden relative">
-              <button
-                onClick={() => setSplitGame(null)}
-                className="absolute top-2 right-2 z-20 px-2.5 py-1 rounded-lg bg-black/80 text-white text-xs flex items-center gap-1 hover:bg-red-500 transition cursor-pointer"
-              >
-                <X className="w-3.5 h-3.5" /> Close Split
-              </button>
-              {renderGameSurface(splitGame, false)}
-            </div>
-          )}
+          <div
+            className={`h-full grid ${splitGame ? 'w-full grid-cols-1 lg:grid-cols-2 divide-y lg:divide-y-0 lg:divide-x divide-white/10' : 'grid-cols-1'} ${
+              !splitGame && aspectMode === '4:3'
+                ? 'aspect-[4/3] max-w-full'
+                : !splitGame && aspectMode === '16:9'
+                  ? 'aspect-video max-w-full'
+                  : 'w-full'
+            }`}
+          >
+            <div className="w-full h-full overflow-hidden">{renderGameSurface(game, true)}</div>
+            {splitGame && (
+              <div className="w-full h-full overflow-hidden relative">
+                <button
+                  onClick={() => setSplitGame(null)}
+                  className="absolute top-2 right-2 z-20 px-2.5 py-1 rounded-lg bg-black/80 text-white text-xs flex items-center gap-1 hover:bg-red-500 transition cursor-pointer"
+                >
+                  <X className="w-3.5 h-3.5" /> Close Split
+                </button>
+                {renderGameSurface(splitGame, false)}
+              </div>
+            )}
+          </div>
         </div>
 
         {/* Stage Control Dock (Way richer than CrazyGames) */}
@@ -553,7 +600,7 @@ export const GamePlayer: React.FC<GamePlayerProps> = ({
 
             <button
               onClick={toggleFullscreen}
-              className="px-3 py-2 rounded-xl font-bold text-xs cursor-pointer transition hover:brightness-110"
+              className="btn-tactile px-3 py-1.5 rounded-lg font-bold text-xs cursor-pointer"
               style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-ink)' }}
             >
               Fullscreen

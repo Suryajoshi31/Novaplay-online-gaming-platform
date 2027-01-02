@@ -10,17 +10,11 @@ export const ToastHost: React.FC = () => {
       {toasts.map((t) => (
         <div
           key={t.id}
-          className="pointer-events-auto flex items-start gap-3 px-4 py-3 rounded-2xl border shadow-2xl backdrop-blur-xl transition-all"
+          className="pointer-events-auto flex items-start gap-3 px-4 py-3 rounded-xl border-[1.5px] backdrop-blur-xl transition-all"
           style={{
-            backgroundColor: 'var(--bg-glass)',
-            borderColor:
-              t.tone === 'amber'
-                ? '#ffb020'
-                : t.tone === 'coral'
-                  ? '#ff5d3a'
-                  : t.tone === 'cyan'
-                    ? '#2ce8f5'
-                    : 'var(--accent)',
+            backgroundColor: 'var(--bg-surface)',
+            borderColor: 'var(--border-ink)',
+            boxShadow: 'var(--shadow-hard-sm)',
           }}
         >
           <span className="text-xl leading-none mt-0.5">{t.icon || '✨'}</span>

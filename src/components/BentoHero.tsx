@@ -1,24 +1,23 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
+  ArrowUpRight,
   CheckCircle2,
   Clock,
   Dices,
   Flame,
   Heart,
   Play,
-  ShieldCheck,
-  Sparkles,
   Star,
-  Trophy,
   UserPlus,
   Users,
   Zap,
+  Brain,
 } from 'lucide-react';
 import { GameItem } from '../types/game';
 import { useArcade } from '../context/ArcadeContext';
 
 interface BentoHeroProps {
-  spotlight: GameItem;
+  featuredGames: GameItem[];
   onPlay: (game: GameItem) => void;
   onQuickMood: (preset: '1-min' | '2-player' | 'brain' | 'action') => void;
   onOpenSurprise: () => void;
@@ -26,246 +25,264 @@ interface BentoHeroProps {
 }
 
 export const BentoHero: React.FC<BentoHeroProps> = ({
-  spotlight,
+  featuredGames,
   onPlay,
   onQuickMood,
   onOpenSurprise,
   onOpenInvite,
 }) => {
   const { currentUser, toggleFavorite, dailyChallenge } = useArcade();
+  const [activeIdx, setActiveIdx] = useState(0);
+
+  const spotlight = featuredGames[activeIdx] || featuredGames[0];
+  if (!spotlight) return null;
+
   const isFav = currentUser.favorites.includes(spotlight.id);
-  const dcProgress = Math.min(
-    100,
-    Math.round((dailyChallenge.state.bestToday / Math.max(1, dailyChallenge.targetScore)) * 100)
-  );
+  const dcRatio = Math.min(1, dailyChallenge.state.bestToday / Math.max(1, dailyChallenge.targetScore));
+  const filledTicks = Math.round(dcRatio * 10);
 
   return (
-    <section className="grid grid-cols-1 lg:grid-cols-12 gap-4 mb-8">
-      {/* Main Spotlight Card (7 cols) */}
+    <section className="grid grid-cols-1 lg:grid-cols-12 gap-5 mb-10">
+      {/* Left 8 Cols: Editorial Hardware Showcase + 3-Cartridge Switcher */}
       <div
-        className="lg:col-span-7 relative rounded-3xl overflow-hidden border group min-h-[340px] flex flex-col justify-between p-6 sm:p-8"
+        className="lg:col-span-8 rounded-2xl overflow-hidden flex flex-col border-[1.5px]"
         style={{
           backgroundColor: 'var(--bg-surface)',
-          borderColor: 'var(--border-strong)',
+          borderColor: 'var(--border-ink)',
+          boxShadow: 'var(--shadow-hard)',
         }}
       >
-        {/* Background artwork with rich gradient scrim */}
-        <img
-          src={spotlight.thumb}
-          alt={spotlight.title}
-          className="absolute inset-0 w-full h-full object-cover opacity-40 group-hover:scale-105 transition-transform duration-700"
-        />
-        <div
-          className="absolute inset-0"
-          style={{
-            background:
-              'linear-gradient(120deg, rgba(9,11,15,0.95) 0%, rgba(9,11,15,0.78) 52%, rgba(9,11,15,0.35) 100%)',
-          }}
-        />
+        {/* Visual Screen Frame */}
+        <div className="relative flex-1 min-h-[290px] sm:min-h-[320px] flex flex-col justify-between p-6 sm:p-8 overflow-hidden bg-[#141311]">
+          <img
+            src={spotlight.thumb}
+            alt={spotlight.title}
+            className="absolute inset-0 w-full h-full object-cover opacity-50 transition-all duration-500 scale-[1.01]"
+          />
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                'linear-gradient(100deg, rgba(16,15,13,0.94) 0%, rgba(16,15,13,0.72) 55%, rgba(16,15,13,0.28) 100%)',
+            }}
+          />
 
-        {/* Top Badges */}
-        <div className="relative z-10 flex flex-wrap items-center justify-between gap-2">
-          <div className="flex flex-wrap items-center gap-2">
-            <span
-              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider"
-              style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-ink)' }}
+          {/* Top Editorial Metadata Strip */}
+          <div className="relative z-10 flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 text-[11px] font-mono-code uppercase tracking-wider text-white/80">
+              <span className="px-2.5 py-1 rounded-md bg-white/12 backdrop-blur-sm border border-white/15 font-semibold text-white">
+                {spotlight.category}
+              </span>
+              <span className="px-2 py-1 rounded-md bg-black/45 text-amber-300 inline-flex items-center gap-1">
+                <Star className="w-3 h-3 fill-amber-300" /> {spotlight.rating}
+              </span>
+              {spotlight.isOriginal && (
+                <span className="hidden sm:inline px-2 py-1 rounded-md bg-[#e8491d] text-white font-bold">
+                  AD-FREE ORIGINAL
+                </span>
+              )}
+            </div>
+
+            <button
+              onClick={() => toggleFavorite(spotlight.id)}
+              className="w-9 h-9 rounded-lg bg-black/45 hover:bg-black/75 border border-white/20 flex items-center justify-center text-white transition cursor-pointer"
+              title={isFav ? 'Remove bookmark' : 'Bookmark game'}
             >
-              <Sparkles className="w-3.5 h-3.5" /> Featured Spotlight
-            </span>
-            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-white/10 text-white backdrop-blur-md">
-              <ShieldCheck className="w-3.5 h-3.5 text-[#c6ff3d]" /> 100% Free • No Login
-            </span>
+              <Heart className={`w-4 h-4 ${isFav ? 'fill-[#ff541f] text-[#ff541f]' : ''}`} />
+            </button>
           </div>
 
-          <button
-            onClick={() => toggleFavorite(spotlight.id)}
-            className="w-9 h-9 rounded-full bg-black/50 hover:bg-black/75 border border-white/15 flex items-center justify-center text-white transition cursor-pointer"
-            title={isFav ? 'Remove from favorites' : 'Bookmark game'}
-          >
-            <Heart className={`w-4 h-4 ${isFav ? 'fill-[#ff5d3a] text-[#ff5d3a]' : ''}`} />
-          </button>
+          {/* Headline & Physical Keycap CTAs */}
+          <div className="relative z-10 mt-8 max-w-xl">
+            <h1 className="font-display font-extrabold text-3xl sm:text-[42px] text-white leading-[1.04] mb-2.5">
+              {spotlight.title}
+            </h1>
+            <p className="text-sm text-white/75 leading-relaxed line-clamp-2 mb-6">
+              {spotlight.tagline || spotlight.description}
+            </p>
+
+            <div className="flex flex-wrap items-center gap-2.5">
+              <button
+                onClick={() => onPlay(spotlight)}
+                className="btn-tactile inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold text-sm cursor-pointer"
+                style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-ink)', borderColor: '#000' }}
+              >
+                <Play className="w-4 h-4 fill-current" /> Play Now
+              </button>
+              <button
+                onClick={onOpenInvite}
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold bg-white/12 hover:bg-white/20 text-white border border-white/20 backdrop-blur-sm transition cursor-pointer"
+              >
+                <UserPlus className="w-4 h-4" /> Invite Friend (2P)
+              </button>
+              <button
+                onClick={onOpenSurprise}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-black/40 hover:bg-black/60 text-white/90 border border-white/15 transition cursor-pointer"
+              >
+                <Dices className="w-4 h-4" /> Random
+              </button>
+            </div>
+          </div>
         </div>
 
-        {/* Bottom Content */}
-        <div className="relative z-10 mt-10 max-w-xl">
-          <div className="flex items-center gap-3 text-xs font-mono-code text-white/70 mb-2">
-            <span className="uppercase">{spotlight.category}</span>
-            <span>•</span>
-            <span className="flex items-center gap-1 text-amber-300">
-              <Star className="w-3.5 h-3.5 fill-amber-300" /> {spotlight.rating}
-            </span>
-            <span>•</span>
-            <span>{Math.round(spotlight.plays / 1000)}K plays</span>
-          </div>
-          <h1 className="font-display font-bold text-3xl sm:text-4xl text-white tracking-tight mb-2">
-            {spotlight.title}
-          </h1>
-          <p className="text-sm text-white/75 line-clamp-2 mb-5">
-            {spotlight.tagline || spotlight.description}
-          </p>
-
-          <div className="flex flex-wrap items-center gap-3">
-            <button
-              onClick={() => onPlay(spotlight)}
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl font-bold text-sm shadow-lg hover:scale-[1.03] active:scale-[0.98] transition cursor-pointer animate-pulse-ring"
-              style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-ink)' }}
-            >
-              <Play className="w-4 h-4 fill-current" /> Play Instantly
-            </button>
-            <button
-              onClick={onOpenSurprise}
-              className="inline-flex items-center gap-2 px-4 py-3 rounded-2xl text-sm font-semibold bg-white/10 hover:bg-white/18 text-white backdrop-blur-md border border-white/15 transition cursor-pointer"
-            >
-              <Dices className="w-4 h-4 text-[#2ce8f5]" /> Surprise Me
-            </button>
-            <button
-              onClick={onOpenInvite}
-              className="inline-flex items-center gap-2 px-4 py-3 rounded-2xl text-sm font-semibold bg-white/10 hover:bg-white/18 text-white backdrop-blur-md border border-white/15 transition cursor-pointer"
-            >
-              <UserPlus className="w-4 h-4 text-[#ffb020]" /> Invite Friend (2P)
-            </button>
-          </div>
+        {/* Bottom Cartridge Selector Strip (Handcrafted hardware feel) */}
+        <div
+          className="grid grid-cols-3 divide-x border-t-[1.5px]"
+          style={{
+            backgroundColor: 'var(--bg-surface)',
+            borderColor: 'var(--border-ink)',
+          }}
+        >
+          {featuredGames.slice(0, 3).map((g, i) => {
+            const active = i === activeIdx;
+            return (
+              <button
+                key={g.id}
+                onClick={() => setActiveIdx(i)}
+                className="flex items-center gap-2.5 px-3.5 py-3 text-left transition cursor-pointer"
+                style={{
+                  backgroundColor: active ? 'var(--bg-elevated)' : 'transparent',
+                  borderColor: 'var(--border-subtle)',
+                }}
+              >
+                <span
+                  className="font-mono-code text-[11px] font-bold px-1.5 py-0.5 rounded shrink-0"
+                  style={{
+                    backgroundColor: active ? 'var(--accent)' : 'var(--bg-recessed)',
+                    color: active ? 'var(--accent-ink)' : 'var(--text-muted)',
+                  }}
+                >
+                  0{i + 1}
+                </span>
+                <div className="min-w-0">
+                  <div className="text-xs font-bold truncate" style={{ color: 'var(--text-primary)' }}>
+                    {g.title}
+                  </div>
+                  <div className="text-[10px] truncate" style={{ color: 'var(--text-muted)' }}>
+                    {g.category}
+                  </div>
+                </div>
+              </button>
+            );
+          })}
         </div>
       </div>
 
-      {/* Right Bento Stack (5 cols) */}
-      <div className="lg:col-span-5 flex flex-col gap-4">
-        {/* Daily Challenge Card */}
+      {/* Right 4 Cols: Tactile Arcade Desk Panel */}
+      <div className="lg:col-span-4 flex flex-col gap-5">
+        {/* Daily Target Instrument */}
         <div
-          className="rounded-3xl p-5 border flex flex-col justify-between relative overflow-hidden"
+          className="rounded-2xl p-5 border-[1.5px] flex flex-col justify-between"
           style={{
             backgroundColor: 'var(--bg-surface)',
-            borderColor: 'var(--border-subtle)',
+            borderColor: 'var(--border-strong)',
+            boxShadow: 'var(--shadow-card)',
           }}
         >
-          <div className="flex items-start justify-between gap-3 mb-3">
+          <div className="flex items-start justify-between gap-2 mb-3">
             <div>
-              <div className="flex items-center gap-2 text-xs font-mono-code uppercase tracking-wider mb-1" style={{ color: 'var(--accent-2)' }}>
-                <Trophy className="w-3.5 h-3.5" /> Daily Challenge
+              <div className="text-[11px] font-mono-code uppercase tracking-wider font-semibold flex items-center gap-1.5" style={{ color: 'var(--accent)' }}>
+                <span>Daily Target</span>
                 {dailyChallenge.state.completed && (
-                  <span className="inline-flex items-center gap-1 text-[#c6ff3d] font-bold">
-                    <CheckCircle2 className="w-3.5 h-3.5" /> CLEARED
+                  <span className="inline-flex items-center gap-0.5" style={{ color: 'var(--accent-3)' }}>
+                    <CheckCircle2 className="w-3.5 h-3.5" /> Cleared
                   </span>
                 )}
               </div>
-              <h2 className="font-display font-bold text-lg leading-snug" style={{ color: 'var(--text-primary)' }}>
+              <h2 className="font-display font-bold text-lg leading-snug mt-0.5" style={{ color: 'var(--text-primary)' }}>
                 {dailyChallenge.label}
               </h2>
             </div>
-            <div
-              className="px-2.5 py-1 rounded-xl text-xs font-mono-code font-bold shrink-0 flex items-center gap-1"
-              style={{ backgroundColor: 'var(--bg-elevated)', color: 'var(--accent)' }}
-            >
-              {currentUser.isGuest ? (
-                <span>Daily Goal</span>
-              ) : (
-                <>
-                  <Flame className="w-3.5 h-3.5 text-amber-500" /> +250 XP
-                </>
-              )}
+
+            {!currentUser.isGuest && (
+              <span
+                className="px-2 py-1 rounded-md text-[11px] font-mono-code font-bold inline-flex items-center gap-1 shrink-0"
+                style={{ backgroundColor: 'var(--bg-elevated)', color: 'var(--accent-warm)' }}
+              >
+                <Flame className="w-3 h-3" /> +250 XP
+              </span>
+            )}
+          </div>
+
+          {/* 10 Physical Segmented LED Progress Ticks */}
+          <div className="mb-4">
+            <div className="flex justify-between text-[11px] font-mono-code mb-2" style={{ color: 'var(--text-secondary)' }}>
+              <span>TODAY {dailyChallenge.state.bestToday}</span>
+              <span>GOAL {dailyChallenge.targetScore}</span>
+            </div>
+            <div className="grid grid-cols-10 gap-1.5">
+              {Array.from({ length: 10 }, (_, idx) => {
+                const lit = idx < filledTicks;
+                return (
+                  <div
+                    key={idx}
+                    className="h-2.5 rounded-[3px] border transition-colors"
+                    style={{
+                      backgroundColor: lit
+                        ? dailyChallenge.state.completed
+                          ? 'var(--accent-3)'
+                          : 'var(--accent)'
+                        : 'var(--bg-recessed)',
+                      borderColor: lit ? 'var(--border-ink)' : 'var(--border-subtle)',
+                    }}
+                  />
+                );
+              })}
             </div>
           </div>
 
-          <div className="mb-3">
-            <div className="flex justify-between text-xs font-mono-code mb-1.5" style={{ color: 'var(--text-secondary)' }}>
-              <span>Today&apos;s Best: {dailyChallenge.state.bestToday}</span>
-              <span>Target: {dailyChallenge.targetScore}</span>
-            </div>
-            <div className="h-2.5 rounded-full overflow-hidden" style={{ backgroundColor: 'var(--bg-elevated)' }}>
-              <div
-                className="h-full rounded-full transition-all duration-500"
-                style={{
-                  width: `${dcProgress}%`,
-                  backgroundColor: dailyChallenge.state.completed ? '#c6ff3d' : 'var(--accent-2)',
-                }}
-              />
-            </div>
-          </div>
-
-          <div className="flex items-center justify-between">
-            <span className="text-xs" style={{ color: 'var(--text-muted)' }}>
-              {currentUser.isGuest ? 'Play freely — login to earn XP & levels' : 'Beat target score to level up'}
-            </span>
-            <button
-              onClick={() => onPlay(dailyChallenge.game)}
-              className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl text-xs font-bold transition hover:brightness-110 cursor-pointer"
-              style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-ink)' }}
-            >
-              <Play className="w-3.5 h-3.5 fill-current" /> Attempt Now
-            </button>
-          </div>
+          <button
+            onClick={() => onPlay(dailyChallenge.game)}
+            className="btn-tactile w-full py-2 rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+            style={{ backgroundColor: 'var(--bg-elevated)', color: 'var(--text-primary)' }}
+          >
+            Attempt Challenge <ArrowUpRight className="w-3.5 h-3.5" />
+          </button>
         </div>
 
-        {/* Mood & Time Quick-Finder Bento */}
+        {/* Quick Switchboard — 4 Tactile Mode Pads */}
         <div
-          className="rounded-3xl p-5 border flex-1 flex flex-col justify-between"
+          className="rounded-2xl p-5 border-[1.5px] flex-1 flex flex-col justify-between"
           style={{
             backgroundColor: 'var(--bg-surface)',
-            borderColor: 'var(--border-subtle)',
+            borderColor: 'var(--border-strong)',
+            boxShadow: 'var(--shadow-card)',
           }}
         >
           <div className="flex items-center justify-between mb-3">
-            <div>
-              <div className="text-xs font-mono-code uppercase tracking-wider" style={{ color: 'var(--accent-3)' }}>
-                Smart Vibe Finder
-              </div>
-              <div className="font-display font-bold text-base" style={{ color: 'var(--text-primary)' }}>
-                Pick by Time or Playstyle
-              </div>
-            </div>
-            <span className="text-[11px] font-mono-code px-2 py-0.5 rounded-md" style={{ backgroundColor: 'var(--bg-elevated)', color: 'var(--text-muted)' }}>
-              EXTRA
+            <div className="font-display font-bold text-base">Quick Switchboard</div>
+            <span className="font-mono-code text-[10px] uppercase" style={{ color: 'var(--text-muted)' }}>
+              4 Modes
             </span>
           </div>
 
           <div className="grid grid-cols-2 gap-2.5">
-            <button
-              onClick={() => onQuickMood('1-min')}
-              className="flex items-center gap-2.5 p-3 rounded-2xl border text-left transition hover:scale-[1.02] cursor-pointer"
-              style={{ backgroundColor: 'var(--bg-elevated)', borderColor: 'var(--border-subtle)' }}
-            >
-              <Clock className="w-5 h-5 shrink-0" style={{ color: 'var(--accent)' }} />
-              <div>
-                <div className="text-xs font-bold" style={{ color: 'var(--text-primary)' }}>1-Min Break</div>
-                <div className="text-[11px]" style={{ color: 'var(--text-muted)' }}>Instant bursts</div>
-              </div>
-            </button>
-
-            <button
-              onClick={() => onQuickMood('2-player')}
-              className="flex items-center gap-2.5 p-3 rounded-2xl border text-left transition hover:scale-[1.02] cursor-pointer"
-              style={{ backgroundColor: 'var(--bg-elevated)', borderColor: 'var(--border-subtle)' }}
-            >
-              <Users className="w-5 h-5 shrink-0" style={{ color: 'var(--accent-2)' }} />
-              <div>
-                <div className="text-xs font-bold" style={{ color: 'var(--text-primary)' }}>2-Player Couch</div>
-                <div className="text-[11px]" style={{ color: 'var(--text-muted)' }}>Same keyboard</div>
-              </div>
-            </button>
-
-            <button
-              onClick={() => onQuickMood('brain')}
-              className="flex items-center gap-2.5 p-3 rounded-2xl border text-left transition hover:scale-[1.02] cursor-pointer"
-              style={{ backgroundColor: 'var(--bg-elevated)', borderColor: 'var(--border-subtle)' }}
-            >
-              <Sparkles className="w-5 h-5 shrink-0" style={{ color: 'var(--accent-3)' }} />
-              <div>
-                <div className="text-xs font-bold" style={{ color: 'var(--text-primary)' }}>Brain Focus</div>
-                <div className="text-[11px]" style={{ color: 'var(--text-muted)' }}>Logic &amp; puzzles</div>
-              </div>
-            </button>
-
-            <button
-              onClick={() => onQuickMood('action')}
-              className="flex items-center gap-2.5 p-3 rounded-2xl border text-left transition hover:scale-[1.02] cursor-pointer"
-              style={{ backgroundColor: 'var(--bg-elevated)', borderColor: 'var(--border-subtle)' }}
-            >
-              <Zap className="w-5 h-5 shrink-0 text-amber-400" />
-              <div>
-                <div className="text-xs font-bold" style={{ color: 'var(--text-primary)' }}>Adrenaline</div>
-                <div className="text-[11px]" style={{ color: 'var(--text-muted)' }}>Action &amp; racing</div>
-              </div>
-            </button>
+            {[
+              { id: '1-min' as const, title: '1-Min Break', sub: 'Quick reflex', icon: <Clock className="w-4 h-4" />, tint: 'var(--accent)' },
+              { id: '2-player' as const, title: '2P Couch', sub: 'With a friend', icon: <Users className="w-4 h-4" />, tint: 'var(--accent-2)' },
+              { id: 'brain' as const, title: 'Puzzle Mind', sub: 'Pure logic', icon: <Brain className="w-4 h-4" />, tint: 'var(--accent-3)' },
+              { id: 'action' as const, title: 'Fast Action', sub: 'High tempo', icon: <Zap className="w-4 h-4" />, tint: 'var(--accent-warm)' },
+            ].map((pad) => (
+              <button
+                key={pad.id}
+                onClick={() => onQuickMood(pad.id)}
+                className="group flex flex-col items-start gap-1.5 p-3 rounded-xl border-[1.5px] text-left transition hover:-translate-y-0.5 cursor-pointer"
+                style={{
+                  backgroundColor: 'var(--bg-elevated)',
+                  borderColor: 'var(--border-subtle)',
+                }}
+              >
+                <span style={{ color: pad.tint }}>{pad.icon}</span>
+                <div>
+                  <div className="text-xs font-bold leading-tight" style={{ color: 'var(--text-primary)' }}>
+                    {pad.title}
+                  </div>
+                  <div className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                    {pad.sub}
+                  </div>
+                </div>
+              </button>
+            ))}
           </div>
         </div>
       </div>
